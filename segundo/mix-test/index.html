@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mix Test 2º ASIR · Test Interactivo</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <link rel="stylesheet" href="../../style.css" />
+    <link rel="icon" type="image/svg+xml" href="../../assets/favicons/portal.svg" />
+    <script src="../../assets/error-lab.js"></script>
+    <script src="../../assets/test-engine.js"></script>
+    <script src="../asignaturas.js"></script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script>
+      cargarBancos2("../").then((banco) => {
+        TestEngine.mount({
+          subject: "Mix Test 2º ASIR",
+          badge: "🔀 Mix Test · 2º ASIR",
+          title: "Mix Test 2º ASIR",
+          backHref: "../../index.html#segundo",
+          preguntas: banco,
+          agruparPor: "sigla",
+          lead: (total, n) =>
+            `${total} preguntas mezcladas de todas las asignaturas de 2º, repartidas entre ellas (banco combinado de ${n}). Los fallos van al Laboratorio de errores de 2º con su asignatura.`,
+          emptyText: "Todavía no hay preguntas en los bancos de 2º.",
+        });
+      });
+    </script>
+  </body>
+</html>

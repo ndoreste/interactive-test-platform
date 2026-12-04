@@ -28,6 +28,8 @@ Una web estática, sin servidor ni proceso de build, donde cada asignatura tiene
 
 Once asignaturas (ASO, SRI, SAD, ASGBD, IAW, MPO, MPO de 1º, IPE2, DIG, SASP e ING), con la misma puntuación y el mismo registro de fallos que en 1º. Cada una vive en `segundo/<id>/` y su banco está en `preguntas.js`, separado de la página: para añadir preguntas solo se toca ese archivo. La portada cuenta las preguntas de cada banco y marca como «Próximamente» las asignaturas que aún no tienen.
 
+2º tiene sus propias herramientas de estudio, que leen los mismos bancos (`segundo/asignaturas.js` lista las asignaturas): **Mix Test 2º** (30 preguntas repartidas entre todas las asignaturas), **Flashcards Mix 2º** (con la explicación detrás) y **Laboratorio de errores 2º**. Los fallos de cada curso se guardan por separado (`ErrorLab` para 1º y `ErrorLab2` para 2º); los fallos de 2º guardados antes de la separación se mueven solos.
+
 ### Contenido de 1º
 
 Recuento hecho sobre los datos del repositorio:

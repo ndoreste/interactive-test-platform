@@ -1,7 +1,7 @@
 /* ═══════════════════════════════════════════════════════════════
    MOTOR DE TEST COMPARTIDO (2º ASIR)
    Misma lógica que los tests de 1º: hasta 30 preguntas aleatorias,
-   puntuación +0,33 / −0,11 / 0 y registro de fallos en ErrorLab.
+   puntuación +0,33 / −0,11 / 0 y registro de fallos en ErrorLab2 (2º).
    Sin JSX ni Babel: React.createElement directo.
 
    Uso en una página:
@@ -12,6 +12,13 @@
        backHref: "../../index.html#segundo",
        preguntas: window.BANCO_2.aso,
      });
+
+   Opciones extra (Mix Test y Laboratorio de errores):
+     getPreguntas: () => [...]   lee el banco en cada intento (en vez de preguntas)
+     agruparPor: "sigla"         reparte por asignatura en lugar de por unidad
+     registrarFallos: false      no guarda fallos (el laboratorio)
+     lead / emptyText            textos del encabezado
+     onCorregir(mostradas, respuestas)  acción extra al corregir
    ═══════════════════════════════════════════════════════════════ */
 (function () {
   const h = React.createElement;
@@ -31,10 +38,10 @@
   /* Simulacro de examen final: si las preguntas llevan "unidad",
      reparte el total entre todas las unidades (lo más igualado posible)
      para que en cada intento salgan preguntas de todos los temas. */
-  function seleccionarPorUnidades(preguntas, total) {
+  function seleccionarPorUnidades(preguntas, total, campo = "unidad") {
     const grupos = new Map();
     preguntas.forEach((p) => {
-      const u = p.unidad || "—";
+      const u = p[campo] || "—";
       if (!grupos.has(u)) grupos.set(u, []);
       grupos.get(u).push(p);
     });
@@ -71,11 +78,13 @@
   }
 
   function TestInteractivo(cfg) {
-    const preguntas = cfg.preguntas || [];
+    const fuente = () => (cfg.getPreguntas ? cfg.getPreguntas() : cfg.preguntas) || [];
+    const [preguntas, setPreguntas] = React.useState(fuente);
     const total = Math.min(cfg.total || MAX_PREGUNTAS, preguntas.length);
-    const obtenerTest = () => seleccionarPorUnidades(preguntas, total);
+    const obtenerTest = (banco = preguntas) =>
+      seleccionarPorUnidades(banco, Math.min(cfg.total || MAX_PREGUNTAS, banco.length), cfg.agruparPor);
 
-    const [mostradas, setMostradas] = React.useState(obtenerTest);
+    const [mostradas, setMostradas] = React.useState(() => obtenerTest());
     const [respuestas, setRespuestas] = React.useState(() => Array(total).fill(null));
     const [corregido, setCorregido] = React.useState(false);
 
@@ -91,18 +100,34 @@
 
     const seleccionar = (p, r) => {
       if (corregido) return;
-      const copia = [...respuestas];
-      copia[p] = copia[p] === r ? null : r;
-      setRespuestas(copia);
+      setRespuestas((prev) => {
+        const copia = [...prev];
+        copia[p] = copia[p] === r ? null : r;
+        return copia;
+      });
     };
 
     const corregir = () => {
-      if (window.ErrorLab) window.ErrorLab.recordFailures(cfg.subject, mostradas, respuestas);
+      const lab = cfg.errorLab || window.ErrorLab2;
+      if (lab && cfg.registrarFallos !== false) {
+        /* Cada fallo se guarda con su asignatura (en el Mix Test hay varias). */
+        const grupos = new Map();
+        mostradas.forEach((p, i) => {
+          const subject = p.subject || cfg.subject;
+          if (!grupos.has(subject)) grupos.set(subject, { qs: [], rs: [] });
+          grupos.get(subject).qs.push(p);
+          grupos.get(subject).rs.push(respuestas[i]);
+        });
+        grupos.forEach((g, subject) => lab.recordFailures(subject, g.qs, g.rs));
+      }
+      if (cfg.onCorregir) cfg.onCorregir(mostradas, respuestas);
       setCorregido(true);
     };
 
     const reiniciar = () => {
-      const nuevo = obtenerTest();
+      const banco = fuente();
+      setPreguntas(banco);
+      const nuevo = obtenerTest(banco);
       setMostradas(nuevo);
       setRespuestas(Array(nuevo.length).fill(null));
       setCorregido(false);
@@ -116,8 +141,8 @@
       h("h1", { className: "test-title" }, cfg.title),
       h("p", { className: "lead" },
         preguntas.length
-          ? `Simulacro de examen final: ${total} preguntas por intento repartidas entre todas las unidades (banco de ${preguntas.length}). Al reiniciar, el sistema vuelve a barajar y genera un test distinto.`
-          : "Esta asignatura todavía no tiene preguntas. Se irán añadiendo a medida que avance el curso."),
+          ? (cfg.lead ? cfg.lead(total, preguntas.length) : `Simulacro de examen final: ${total} preguntas por intento repartidas entre todas las unidades (banco de ${preguntas.length}). Al reiniciar, el sistema vuelve a barajar y genera un test distinto.`)
+          : (cfg.emptyText || "Esta asignatura todavía no tiene preguntas. Se irán añadiendo a medida que avance el curso.")),
       h("p", { className: "lead", style: { marginTop: "10px", fontSize: "0.98rem" } },
         "Sistema de puntuación: correcta +0,33, incorrecta -0,11, en blanco 0."),
       preguntas.length > 0 && h(
@@ -133,7 +158,7 @@
       h(
         "div",
         { key: i, className: `card${corregido && respuestas[i] === null ? " card-blank" : ""}` },
-        p.unidad && h("span", { className: "unit-tag" }, p.unidad),
+        (p.sigla || p.unidad) && h("span", { className: "unit-tag" }, [p.sigla, p.unidad].filter(Boolean).join(" · ")),
         h("h2", { className: "question-title" }, `${i + 1}. ${p.enunciado}`),
         p.opciones.map((op, j) => {
           const seleccionado = respuestas[i] === j;

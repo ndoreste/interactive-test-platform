@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Flashcards Mix 2º ASIR · Estudio Interactivo</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <link rel="stylesheet" href="../../style.css" />
+    <link rel="icon" type="image/svg+xml" href="../../assets/favicons/portal.svg" />
+    <script src="../asignaturas.js"></script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script>
+      /* Flashcards Mix de 2º: misma lógica que las de 1º (30 tarjetas al azar,
+         al menos una de cada asignatura), pero con los bancos de 2º:
+         delante la pregunta, detrás la respuesta correcta y su explicación. */
+      const h = React.createElement;
+      const TOTAL_FLASHCARDS = 30;
+
+      function shuffle(list) {
+        const copy = [...list];
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function buildRound(bank) {
+        const bySubject = new Map();
+        bank.forEach((q) => {
+          if (!bySubject.has(q.sigla)) bySubject.set(q.sigla, []);
+          bySubject.get(q.sigla).push(q);
+        });
+        const subjects = shuffle([...bySubject.keys()]);
+        const pools = new Map(subjects.map((s) => [s, shuffle(bySubject.get(s))]));
+        const selected = [];
+        const total = Math.min(TOTAL_FLASHCARDS, bank.length);
+        /* Reparte por turnos: una de cada asignatura hasta llegar a 30. */
+        while (selected.length < total) {
+          let added = false;
+          for (const s of subjects) {
+            if (selected.length >= total) break;
+            const q = pools.get(s).pop();
+            if (q) { selected.push(q); added = true; }
+          }
+          if (!added) break;
+        }
+        return shuffle(selected).map((q) => ({ ...q, respuesta: q.opciones[q.correcta] }));
+      }
+
+      function BackLink() {
+        return h("a", { href: "../../index.html#segundo", className: "back-link back-link-final" },
+          h("span", { className: "neon-arrow" }, "←"), " Volver al portal");
+      }
+
+      function FlashcardsMix({ bank }) {
+        const [cards, setCards] = React.useState(() => buildRound(bank));
+        const [index, setIndex] = React.useState(0);
+        const [flipped, setFlipped] = React.useState(false);
+        const current = cards[index];
+        const total = cards.length;
+
+        const go = (delta) => {
+          if (!total) return;
+          setFlipped(false);
+          setIndex((prev) => (prev + delta + total) % total);
+        };
+        const newRound = () => {
+          setCards(buildRound(bank));
+          setIndex(0);
+          setFlipped(false);
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        };
+        const tag = (c) => [c.sigla, c.unidad].filter(Boolean).join(" · ");
+
+        const hero = h("section", { className: "hero flashcards-hero" },
+          h("span", { className: "badge" }, "🧠 Flashcards Mix · 2º ASIR"),
+          h("h1", { className: "test-title" }, "Flashcards Mix 2º"),
+          h("p", { className: "lead" },
+            `${TOTAL_FLASHCARDS} tarjetas aleatorias mezcladas de todas las asignaturas de 2º. Delante ves la pregunta; pulsas y detrás aparece la respuesta correcta con su explicación.`),
+          h("div", { className: "flashcards-toolbar" },
+            h("div", { className: "stat" }, h("b", null, total || 0), "Tarjetas")));
+
+        const body = !total
+          ? h("div", { className: "card flashcards-empty" },
+              h("h2", { className: "question-title" }, "Todavía no hay preguntas en los bancos de 2º."))
+          : h(React.Fragment, null,
+              h("div", { className: "flashcard-stage" },
+                h("button", { type: "button", className: `flashcard ${flipped ? "is-flipped" : ""}`, onClick: () => setFlipped((f) => !f) },
+                  h("div", { className: "flashcard-face flashcard-front" },
+                    h("span", { className: "flashcard-subject" }, tag(current)),
+                    h("span", { className: "flashcard-label" }, "Pregunta"),
+                    h("h2", null, current.enunciado),
+                    h("p", { className: "flashcard-hint" }, "Pulsa para ver la respuesta")),
+                  h("div", { className: "flashcard-face flashcard-back" },
+                    h("span", { className: "flashcard-subject" }, tag(current)),
+                    h("span", { className: "flashcard-label" }, "Respuesta correcta"),
+                    h("h2", null, current.respuesta),
+                    current.explicacion
+                      ? h("p", { className: "flashcard-explanation" }, current.explicacion)
+                      : h("p", { className: "flashcard-hint" }, "Sin explicación adicional")))),
+              h("div", { className: "flashcards-nav" },
+                h("button", { className: "btn-reset", onClick: () => go(-1) }, "Anterior"),
+                h("div", { className: "flashcards-counter" }, `${index + 1} / ${total}`),
+                h("button", { className: "btn-correct", onClick: () => go(1) }, "Siguiente")),
+              h("div", { className: "result-section" },
+                h("div", { className: "actions actions-center" },
+                  h("button", { className: "btn-reset", onClick: () => setFlipped((f) => !f) },
+                    flipped ? "Volver a la pregunta" : "Ver respuesta"),
+                  h("button", { className: "btn-correct", onClick: newRound }, "Nueva ronda aleatoria"))));
+
+        return h("div", { className: "page-shell" },
+          h("div", { className: "test-container flashcards-shell" },
+            h("div", { className: "topbar" }, h(BackLink)),
+            hero, body,
+            h("footer", null, "Banco combinado automáticamente desde todas las asignaturas de 2º.")));
+      }
+
+      cargarBancos2("../").then((bank) => {
+        ReactDOM.createRoot(document.getElementById("root")).render(h(FlashcardsMix, { bank }));
+      });
+    </script>
+  </body>
+</html>
