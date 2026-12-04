@@ -1,6 +1,6 @@
 # Interactive Test Platform
 
-Portal web de tests autocorregibles, flashcards y simulacros de examen que uso para preparar las asignaturas de 1º de ASIR.
+Portal web de tests autocorregibles, flashcards y simulacros de examen que uso para preparar las asignaturas de 1º y 2º de ASIR.
 
 Demo: https://ndoreste.github.io/interactive-test-platform/
 
@@ -14,6 +14,7 @@ Una web estática, sin servidor ni proceso de build, donde cada asignatura tiene
 
 ## Características
 
+- **Selector de curso**: la portada tiene dos pestañas, 1º ASIR y 2º ASIR. Recuerda el último curso elegido y se puede enlazar directo con `#primero` o `#segundo`.
 - **Tests por asignatura**: 12 tests (Bases de Datos, Fundamentos de Hardware, Implantación de SO, Lenguaje de Marcas, Redes, Cloud, IPE y varios repasos). Cada intento muestra hasta 30 preguntas aleatorias del banco y al corregir indica aciertos, fallos, blancos, puntuación y porcentaje.
 - **Exámenes de mayo 2026**: 5 tests de 30 preguntas en orden fijo (BBDD, LMSGI, MPO, PAR e IPE).
 - **Laboratorio de errores**: cada pregunta fallada en los tests por asignatura, los exámenes de mayo o el Mix Test se guarda en `localStorage` con un contador de fallos; el laboratorio genera un test de hasta 30 preguntas solo con esas.
@@ -23,7 +24,11 @@ Una web estática, sin servidor ni proceso de build, donde cada asignatura tiene
 - El repaso de Redes incluye la explicación de cada respuesta.
 - Diseño adaptado a móvil y respeto de `prefers-reduced-motion`.
 
-### Contenido
+### 2º ASIR
+
+Diez asignaturas (ASO, SRI, SAD, ASGBD, IAW, MPO, IPE2, DIG, SASP e ING), con la misma puntuación y el mismo registro de fallos que en 1º. Cada una vive en `segundo/<id>/` y su banco está en `preguntas.js`, separado de la página: para añadir preguntas solo se toca ese archivo. La portada cuenta las preguntas de cada banco y marca como «Próximamente» las asignaturas que aún no tienen.
+
+### Contenido de 1º
 
 Recuento hecho sobre los datos del repositorio:
 
@@ -63,6 +68,7 @@ flowchart LR
 - Los tests por asignatura llevan su banco dentro de la propia página (`enunciado`, `opciones`, `correcta`). Las herramientas cargan bancos combinados desde `assets/*-data.js`.
 - `assets/error-lab.js` expone `window.ErrorLab`, que las páginas de test y el Mix Test usan para registrar los fallos.
 - `style.css` es la hoja de estilos compartida por todo el sitio.
+- Las páginas de 2º no usan Babel: comparten `assets/test-engine.js`, un motor escrito con `React.createElement`, y cada una solo aporta su banco (`window.BANCO_2.<id>`).
 
 ## Stack
 
@@ -94,6 +100,8 @@ style.css                  Estilos compartidos
 intro.js                   Animación de entrada del portal
 assets/
   error-lab.js             Registro de preguntas falladas (localStorage)
+  test-engine.js           Motor de test compartido por las páginas de 2º
+  portal-courses.js        Selector 1º / 2º de la portada
   exam-day-data.js         Bancos del simulacro por módulo
   mix-test-data.js         Banco combinado para Mix Test
   flashcards-mix-data.js   Banco combinado para flashcards
@@ -101,13 +109,14 @@ assets/
   favicons/
 bbdd/, fuhar/, iso/, ldm/, redes/, cloud/, ...   Un test por asignatura o repaso
 examenes-mayo26/           Exámenes de mayo 2026
+segundo/<id>/              2º ASIR: index.html + preguntas.js por asignatura
 exam-day/                  Simulacro (menú y página de test)
 mix-test/, flashcards-mix/, laboratorio-errores/
 ```
 
 ## Estado
 
-Proyecto personal en uso, centrado en el curso 2025-2026 de 1º de ASIR. Limitaciones conocidas:
+Proyecto personal en uso: 1º de ASIR (2025-2026) completo y 2º de ASIR (2026-2027) en marcha. Limitaciones conocidas:
 
 - Las preguntas están duplicadas entre las páginas de cada asignatura y los bancos combinados de `assets/`, así que un cambio hay que hacerlo en ambos sitios.
 - Se usa la versión de desarrollo de React y JSX transformado en el navegador, lo que hace más lenta la primera carga.

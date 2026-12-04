@@ -915,12 +915,61 @@ body::after {
 .flashcards-empty { text-align: center; }
 
 /* ═══════════════════════════════════════════════════════════════════════
+   SELECTOR DE CURSO (1º / 2º ASIR)
+   ═══════════════════════════════════════════════════════════════════════ */
+.course-switch {
+  position: relative; z-index: 2;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+  max-width: 620px; margin: 30px auto 0;
+}
+
+.course-tab {
+  display: flex; align-items: baseline; justify-content: center; gap: 10px;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--r14);
+  background: var(--panel);
+  color: var(--d);
+  font: inherit; cursor: pointer;
+  transition: border-color .22s ease, box-shadow .28s ease, color .22s ease, transform .22s ease;
+}
+
+.course-tab:hover { border-color: rgba(0,220,255,.4); color: rgba(180,240,255,.9); transform: translateY(-2px); }
+.course-tab:focus-visible { outline: 2px solid var(--c); outline-offset: 3px; }
+
+.course-tab.is-active {
+  border-color: var(--lineb);
+  color: var(--w);
+  background: linear-gradient(145deg, rgba(0,220,255,.1), rgba(191,0,255,.08));
+  box-shadow: var(--gc), inset 0 1px 0 rgba(0,220,255,.14);
+}
+
+.course-num  { font-size: 1.6rem; font-weight: 800; letter-spacing: -.02em; }
+.course-tab.is-active .course-num { color: var(--c); text-shadow: 0 0 10px rgba(0,220,255,.6); }
+.course-name { font-weight: 700; font-size: 1rem; }
+.course-year { font-family: var(--mono); font-size: .72rem; letter-spacing: .06em; opacity: .7; }
+
+.course-panel[hidden] { display: none; }
+
+.card-code {
+  display: inline-block; margin-right: 4px;
+  padding: 1px 8px; border-radius: 999px;
+  border: 1px solid var(--line);
+  font-family: var(--mono); font-size: .72rem; letter-spacing: .06em;
+  color: rgba(180,240,255,.85);
+}
+
+.module-card.is-soon { filter: saturate(.55); }
+.module-card.is-soon .go { color: var(--d); border-color: var(--line); background: transparent; }
+
+/* ═══════════════════════════════════════════════════════════════════════
    RESPONSIVE
    ═══════════════════════════════════════════════════════════════════════ */
 @media (max-width: 720px) {
   .page-shell { padding: 14px; }
   .hero { padding: 40px 22px 32px; border-radius: var(--r20); }
   .score-grid { grid-template-columns: 1fr; gap: 8px; }
+  .course-year { display: none; }
   .module-grid { grid-template-columns: 1fr; gap: 10px; }
   .actions { flex-direction: column; }
   .back-link, .btn-correct, .btn-reset { width: 100%; justify-content: center; }

@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Administración de Sistemas Operativos · Test Interactivo</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <link rel="stylesheet" href="../../style.css" />
+    <link rel="icon" type="image/svg+xml" href="../../assets/favicons/portal.svg" />
+    <script src="../../assets/error-lab.js"></script>
+    <script src="../../assets/test-engine.js"></script>
+    <script src="preguntas.js"></script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script>
+      TestEngine.mount({
+        subject: "ASO · Administración de Sistemas Operativos",
+        badge: "🖥️ ASO · 2º ASIR",
+        title: "Administración de Sistemas Operativos",
+        backHref: "../../index.html#segundo",
+        preguntas: window.BANCO_2.aso,
+      });
+    </script>
+  </body>
+</html>

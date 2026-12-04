@@ -17,7 +17,7 @@ document.addEventListener("DOMContentLoaded", () => {
     <div class="intro-content" id="intro-content">
       <h1 class="neon-title" id="neon-title">TESTS<br>INTERACTIVOS</h1>
       <div class="intro-bar"><div class="intro-bar-fill"></div></div>
-      <p>1º ASIR · 2025–2026</p>
+      <p>ASIR · 1º y 2º curso</p>
     </div>
   `;
 
