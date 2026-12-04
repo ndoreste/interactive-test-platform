@@ -48,6 +48,17 @@ const masLarga = preguntas.filter((p) => {
 const pctLarga = preguntas.length ? Math.round((masLarga / preguntas.length) * 100) : 0;
 console.log(`Correcta = opción más larga: ${masLarga} (${pctLarga} %, con 4 opciones lo esperable al azar es ~25 %)`);
 if (pctLarga > 35) errores.push(`La correcta es la opción más larga en el ${pctLarga} % de las preguntas (máximo 35 %): iguala longitudes o alarga distractores`);
+if (preguntas.length >= 20 && pctLarga < 12) errores.push(`La correcta casi nunca es la opción más larga (${pctLarga} %, mínimo 12 %): también es una pista («descarta la más larga»)`);
+
+const masCorta = preguntas.filter((p) => {
+  if (!Array.isArray(p.opciones)) return false;
+  const lens = p.opciones.map((o) => String(o).length);
+  const lc = lens[p.correcta];
+  return lens.every((l, j) => j === p.correcta || l > lc);
+}).length;
+const pctCorta = preguntas.length ? Math.round((masCorta / preguntas.length) * 100) : 0;
+console.log(`Correcta = opción más corta: ${masCorta} (${pctCorta} %)`);
+if (pctCorta > 35) errores.push(`La correcta es la opción más corta en el ${pctCorta} % de las preguntas (máximo 35 %)`);
 
 const max = Math.max(...Object.values(posicion));
 if (preguntas.length && max / preguntas.length > 0.4) errores.push("La respuesta correcta está demasiado concentrada en una posición (>40 %)");
