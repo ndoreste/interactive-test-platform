@@ -22,6 +22,7 @@
         getPreguntas: () => window.ErrorLab2.getQuestions(),
         agruparPor: "ninguno",
         registrarFallos: false,
+        onBorrar: () => window.ErrorLab2.clearAll(),
         lead: (total, n) =>
           `Test creado solo con preguntas de 2º que has fallado antes (${n} guardadas), mezcladas entre todas las asignaturas. Al reiniciar se vuelve a leer tu lista de fallos.`,
         emptyText:

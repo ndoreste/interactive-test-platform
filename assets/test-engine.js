@@ -19,6 +19,7 @@
      registrarFallos: false      no guarda fallos (el laboratorio)
      lead / emptyText            textos del encabezado
      onCorregir(mostradas, respuestas)  acción extra al corregir
+     onBorrar: () => {...}       muestra «Borrar fallos» (pide confirmación y recarga)
    ═══════════════════════════════════════════════════════════════ */
 (function () {
   const h = React.createElement;
@@ -134,6 +135,12 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     };
 
+    const borrar = () => {
+      if (!window.confirm("¿Borrar todos los fallos guardados de este laboratorio? No se puede deshacer.")) return;
+      cfg.onBorrar();
+      reiniciar();
+    };
+
     const hero = h(
       "section",
       { className: "hero", style: { padding: "28px 24px" } },
@@ -182,6 +189,7 @@
         h(BackLink, { href: cfg.backHref }),
         preguntas.length > 0 && h("button", { className: "btn-correct", onClick: corregir }, "Corregir test"),
         preguntas.length > 0 && h("button", { className: "btn-reset", onClick: reiniciar }, "Reiniciar"),
+        preguntas.length > 0 && cfg.onBorrar && h("button", { className: "btn-reset btn-danger", onClick: borrar }, "Borrar fallos"),
       ),
       corregido && h(
         React.Fragment,

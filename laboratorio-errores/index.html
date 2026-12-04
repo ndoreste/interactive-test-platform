@@ -128,6 +128,19 @@
                   </a>
                   <button className="btn-correct" onClick={() => setCorregido(true)}>Corregir test</button>
                   <button className="btn-reset" onClick={reiniciar}>Reiniciar</button>
+                  <button
+                    className="btn-reset btn-danger"
+                    onClick={() => {
+                      if (!window.confirm("¿Borrar todos los fallos guardados de este laboratorio? No se puede deshacer.")) return;
+                      window.ErrorLab.clearAll();
+                      setBancoErrores([]);
+                      setPreguntasMostradas([]);
+                      setRespuestas([]);
+                      setCorregido(false);
+                    }}
+                  >
+                    Borrar fallos
+                  </button>
                 </div>
                 {corregido && (
                   <>
