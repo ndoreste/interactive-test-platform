@@ -26,7 +26,7 @@ Una web estática, sin servidor ni proceso de build, donde cada asignatura tiene
 
 ### 2º ASIR
 
-Diez asignaturas (ASO, SRI, SAD, ASGBD, IAW, MPO, IPE2, DIG, SASP e ING), con la misma puntuación y el mismo registro de fallos que en 1º. Cada una vive en `segundo/<id>/` y su banco está en `preguntas.js`, separado de la página: para añadir preguntas solo se toca ese archivo. La portada cuenta las preguntas de cada banco y marca como «Próximamente» las asignaturas que aún no tienen.
+Once asignaturas (ASO, SRI, SAD, ASGBD, IAW, MPO, MPO de 1º, IPE2, DIG, SASP e ING), con la misma puntuación y el mismo registro de fallos que en 1º. Cada una vive en `segundo/<id>/` y su banco está en `preguntas.js`, separado de la página: para añadir preguntas solo se toca ese archivo. La portada cuenta las preguntas de cada banco y marca como «Próximamente» las asignaturas que aún no tienen.
 
 ### Contenido de 1º
 
