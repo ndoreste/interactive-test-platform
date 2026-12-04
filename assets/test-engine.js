@@ -28,6 +28,39 @@
     return copia;
   }
 
+  /* Simulacro de examen final: si las preguntas llevan "unidad",
+     reparte el total entre todas las unidades (lo más igualado posible)
+     para que en cada intento salgan preguntas de todos los temas. */
+  function seleccionarPorUnidades(preguntas, total) {
+    const grupos = new Map();
+    preguntas.forEach((p) => {
+      const u = p.unidad || "—";
+      if (!grupos.has(u)) grupos.set(u, []);
+      grupos.get(u).push(p);
+    });
+    if (grupos.size <= 1) return mezclarArray(preguntas).slice(0, total);
+
+    const unidades = mezclarArray([...grupos.keys()]);
+    const cupo = new Map(unidades.map((u) => [u, 0]));
+    let restantes = total;
+    while (restantes > 0) {
+      let asignado = false;
+      for (const u of unidades) {
+        if (restantes === 0) break;
+        if (cupo.get(u) < grupos.get(u).length) {
+          cupo.set(u, cupo.get(u) + 1);
+          restantes--;
+          asignado = true;
+        }
+      }
+      if (!asignado) break;
+    }
+
+    const elegidas = [];
+    unidades.forEach((u) => elegidas.push(...mezclarArray(grupos.get(u)).slice(0, cupo.get(u))));
+    return mezclarArray(elegidas);
+  }
+
   function BackLink({ href }) {
     return h(
       "a",
@@ -40,7 +73,7 @@
   function TestInteractivo(cfg) {
     const preguntas = cfg.preguntas || [];
     const total = Math.min(cfg.total || MAX_PREGUNTAS, preguntas.length);
-    const obtenerTest = () => mezclarArray(preguntas).slice(0, total);
+    const obtenerTest = () => seleccionarPorUnidades(preguntas, total);
 
     const [mostradas, setMostradas] = React.useState(obtenerTest);
     const [respuestas, setRespuestas] = React.useState(() => Array(total).fill(null));
@@ -83,7 +116,7 @@
       h("h1", { className: "test-title" }, cfg.title),
       h("p", { className: "lead" },
         preguntas.length
-          ? `Test interactivo autocorregible con ${total} preguntas aleatorias por intento (banco de ${preguntas.length}). Al reiniciar, el sistema vuelve a barajar y genera un test distinto.`
+          ? `Simulacro de examen final: ${total} preguntas por intento repartidas entre todas las unidades (banco de ${preguntas.length}). Al reiniciar, el sistema vuelve a barajar y genera un test distinto.`
           : "Esta asignatura todavía no tiene preguntas. Se irán añadiendo a medida que avance el curso."),
       h("p", { className: "lead", style: { marginTop: "10px", fontSize: "0.98rem" } },
         "Sistema de puntuación: correcta +0,33, incorrecta -0,11, en blanco 0."),
@@ -100,6 +133,7 @@
       h(
         "div",
         { key: i, className: `card${corregido && respuestas[i] === null ? " card-blank" : ""}` },
+        p.unidad && h("span", { className: "unit-tag" }, p.unidad),
         h("h2", { className: "question-title" }, `${i + 1}. ${p.enunciado}`),
         p.opciones.map((op, j) => {
           const seleccionado = respuestas[i] === j;
